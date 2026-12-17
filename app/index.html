@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>دربي - حافلات أذكى</title>
+<style>
+  body { font-family: Arial, sans-serif; background:#f2f6fa; margin:0; }
+  .box { max-width:640px; margin:36px auto; background:#fff; padding:26px;
+         border-radius:14px; box-shadow:0 4px 18px rgba(0,0,0,.08); }
+  h1 { color:#14539e; margin-bottom:2px; }
+  .sub { color:#666; margin-top:0; }
+  .bus { background:#eef4fb; border-radius:10px; padding:14px 18px; margin-top:12px; }
+  .bus b { font-size:18px; }
+  .best { border:2px solid #14539e; }
+  button { background:#14539e; color:#fff; border:0; padding:12px 24px;
+           border-radius:8px; font-size:16px; cursor:pointer; margin-top:16px; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>دربي 🚌</h1>
+  <p class="sub">اعرف متى توصل حافلتك وكم فيها زحمة قبل ما تطلع</p>
+  <div id="buses"></div>
+  <button onclick="refresh()">تحديث الأوقات</button>
+  <p id="tip"></p>
+</div>
+
+<script>
+// sample data for the prototype, later this comes from the transport API
+let buses = [
+  { route: 'خط 7 - الجامعة', minutes: 4, crowd: 'مزدحمة', station: 'محطة الجامعة' },
+  { route: 'خط 7 - الجامعة', minutes: 12, crowd: 'فاضية', station: 'محطة الجامعة' },
+  { route: 'خط 3 - وسط المدينة', minutes: 7, crowd: 'متوسطة', station: 'محطة المكتبة' }
+];
+
+function score(bus) {
+  // lower is better: waiting time plus a penalty for crowd
+  let penalty = bus.crowd === 'مزدحمة' ? 8 : bus.crowd === 'متوسطة' ? 3 : 0;
+  return bus.minutes + penalty;
+}
+
+function refresh() {
+  const sorted = [...buses].sort((a, b) => score(a) - score(b));
+  document.getElementById('buses').innerHTML = sorted.map((bus, i) => `
+    <div class="bus ${i === 0 ? 'best' : ''}">
+      <b>${bus.route}</b> ${i === 0 ? '⭐ الأفضل لك' : ''}<br>
+      توصل بعد ${bus.minutes} دقائق من ${bus.station} - الازدحام: ${bus.crowd}
+    </div>`).join('');
+  document.getElementById('tip').textContent =
+    'نصيحة دربي: ' + sorted[0].route + ' من ' + sorted[0].station +
+    ' هي أسرع وأريح خيار لك الآن.';
+}
+
+refresh();
+</script>
+</body>
+</html>
