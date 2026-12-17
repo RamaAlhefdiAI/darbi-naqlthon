@@ -1,36 +1,44 @@
 /* تنسيق دربي */
-body { font-family: Tahoma, Arial, sans-serif; margin:0; display:flex; background:#f5f5f5; color:#222; }
-.sidebar { width:220px; background:#14539e; color:white; padding:20px 15px; min-height:100vh; }
+body { font-family: Tahoma, Arial, sans-serif; margin:0; display:flex; background:#faf3e7; color:#222; }
+.sidebar { width:220px; background:#f7ead2; color:#5a4632; padding:20px 15px; min-height:100vh; }
 .logo { font-size:30px; font-weight:bold; }
 .tagline { font-size:14px; opacity:.85; margin-bottom:25px; }
 .nav { display:block; width:100%; text-align:right; background:none; border:none; color:white;
-       padding:11px 10px; font-size:16px; cursor:pointer; border-radius:8px; }
+       padding:11px 10px; font-size:16px; cursor:pointer; border-radius:14px; }
 .nav:hover { background:rgba(255,255,255,.15); }
-.nav.active { background:white; color:#14539e; }
+.nav.active { background:#e67e22; color:white; }
 main { flex:1; padding:25px; max-width:800px; }
 h1 { font-size:26px; margin-bottom:5px; }
 .sub { color:#666; margin-top:0; }
 .screen { display:none; }
 .screen.active { display:block; }
-.card { background:white; border:1px solid #ddd; border-radius:10px; padding:20px; margin-bottom:15px; }
+.card { background:white; border:1px solid #f0dfc8; border-radius:18px; padding:20px; margin-bottom:15px; }
 .card h2 { font-size:18px; margin-top:0; }
 label { display:block; margin-top:15px; font-weight:bold; }
-input, select { width:100%; padding:10px; margin-top:5px; border:1px solid #ccc; border-radius:8px; font-size:15px; }
-button.main { width:100%; background:#14539e; color:white; border:none; padding:14px; border-radius:8px;
+input, select { width:100%; padding:10px; margin-top:5px; border:1px solid #ccc; border-radius:14px; font-size:15px; }
+button.main { width:100%; background:#f7ead2; color:#5a4632; border:none; padding:14px; border-radius:14px;
               font-size:17px; margin-top:20px; cursor:pointer; }
 .options { display:flex; gap:10px; margin-top:8px; flex-wrap:wrap; }
-.options button { flex:1; padding:11px; border:1px solid #ccc; background:white; border-radius:8px; font-size:15px; cursor:pointer; }
-.options button.active { background:#14539e; color:white; border-color:#14539e; }
-.result { display:none; background:#f0f6fb; border:1px solid #cfe0ef; border-radius:10px;
+.options button { flex:1; padding:11px; border:1px solid #ccc; background:white; border-radius:14px; font-size:15px; cursor:pointer; }
+.options button.active { background:#f7ead2; color:#5a4632; border-color:#e67e22; }
+.result { display:none; background:#f0f6fb; border:1px solid #cfe0ef; border-radius:18px;
           padding:15px; margin-top:15px; line-height:1.9; }
-.result .big { font-size:28px; font-weight:bold; color:#14539e; }
+.result .big { font-size:28px; font-weight:bold; color:#e67e22; }
 .bar { height:10px; background:#e5e5e5; border-radius:6px; margin-top:5px; }
 .bar i { display:block; height:100%; border-radius:6px; }
 .row { display:flex; justify-content:space-between; }
 .item { margin-top:15px; }
-.tip { background:#fff8e6; border:1px solid #f2d98c; padding:12px; border-radius:8px; margin-top:15px; line-height:1.8; }
-.words { font-size:24px; text-align:center; background:#eef4fb; padding:18px; border-radius:10px; letter-spacing:2px; }
-#reactionBox { height:170px; border-radius:10px; background:#c0392b; color:white; display:flex;
+.tip { background:#fff8e6; border:1px solid #f2d98c; padding:12px; border-radius:14px; margin-top:15px; line-height:1.8; }
+.words { font-size:24px; text-align:center; background:#eef4fb; padding:18px; border-radius:18px; letter-spacing:2px; }
+#reactionBox { height:170px; border-radius:18px; background:#c0392b; color:white; display:flex;
                align-items:center; justify-content:center; font-size:21px; cursor:pointer; margin-top:15px; }
 footer { color:#888; font-size:13px; text-align:center; margin-top:25px; }
 @media (max-width:700px){ body{flex-direction:column;} .sidebar{width:auto;min-height:auto;} }
+
+/* لمسات من بروتوتايب NeuroSense */
+.card:nth-of-type(odd) { background:#fdfaf3; }
+.stat:nth-child(1) { background:#e3f0fb; }
+.stat:nth-child(2) { background:#e4f5e9; }
+.stat:nth-child(3) { background:#fde8ef; }
+.stat:nth-child(4) { background:#fdeeda; }
+.logo { color:#e67e22; }
