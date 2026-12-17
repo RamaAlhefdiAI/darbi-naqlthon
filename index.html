@@ -2,56 +2,168 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<title>دربي - حافلات أذكى</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دربي 🚌 | حافلتك على وقتها</title>
 <style>
-  body { font-family: Arial, sans-serif; background:#f2f6fa; margin:0; }
-  .box { max-width:640px; margin:36px auto; background:#fff; padding:26px;
-         border-radius:14px; box-shadow:0 4px 18px rgba(0,0,0,.08); }
-  h1 { color:#14539e; margin-bottom:2px; }
-  .sub { color:#666; margin-top:0; }
-  .bus { background:#eef4fb; border-radius:10px; padding:14px 18px; margin-top:12px; }
-  .bus b { font-size:18px; }
-  .best { border:2px solid #14539e; }
-  button { background:#14539e; color:#fff; border:0; padding:12px 24px;
-           border-radius:8px; font-size:16px; cursor:pointer; margin-top:16px; }
+  * { box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; margin:0; min-height:100vh;
+         background: linear-gradient(160deg,#0b2a52 0%,#14539e 55%,#1b9aaa 130%); color:#123; }
+  .wrap { max-width:720px; margin:0 auto; padding:28px 16px 48px; }
+  header { text-align:center; color:#fff; }
+  header h1 { font-size:52px; margin:10px 0 2px; }
+  header p { opacity:.9; margin:0 0 6px; font-size:18px; }
+  .live { display:inline-block; background:rgba(255,255,255,.16); padding:6px 16px;
+          border-radius:999px; font-size:14px; }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:50%;
+         background:#37e08b; margin-left:6px; animation:pulse 1.4s infinite; }
+  @keyframes pulse { 50% { opacity:.25; } }
+
+  .card { background:#fff; border-radius:20px; padding:22px; margin-top:20px;
+          box-shadow:0 14px 34px rgba(0,0,0,.22); }
+  .card h2 { margin:0 0 14px; color:#14539e; font-size:20px; }
+
+  .stations { display:flex; gap:10px; flex-wrap:wrap; }
+  .stations button { flex:1; min-width:130px; padding:13px; border:2px solid #d7e5f5;
+    background:#f4f9ff; border-radius:14px; font-size:16px; cursor:pointer; transition:.2s; }
+  .stations button.active { background:#14539e; color:#fff; border-color:#14539e; }
+
+  /* route line */
+  .route { position:relative; margin:34px 8px 8px; height:6px; border-radius:6px;
+           background:linear-gradient(90deg,#1b9aaa,#14539e); }
+  .stop { position:absolute; top:50%; transform:translate(50%,-50%); text-align:center; }
+  .stop i { display:block; width:16px; height:16px; margin:0 auto; border-radius:50%;
+            background:#fff; border:4px solid #14539e; }
+  .stop span { display:block; margin-top:10px; font-size:13px; color:#456; white-space:nowrap; }
+  #busIcon { position:absolute; top:-38px; font-size:30px; transition:right 1.2s ease;
+             transform:scaleX(-1); }
+
+  .bus { border:2px solid #e3edf8; border-radius:16px; padding:16px 18px; margin-top:14px;
+         transition:.25s; }
+  .bus:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(20,83,158,.14); }
+  .bus.best { border-color:#1b9aaa; background:linear-gradient(180deg,#f2fbfb,#fff); }
+  .bus .top { display:flex; justify-content:space-between; align-items:center; }
+  .bus b { font-size:19px; color:#0b2a52; }
+  .badge { background:#1b9aaa; color:#fff; padding:4px 12px; border-radius:999px; font-size:13px; }
+  .eta { font-size:30px; font-weight:bold; color:#14539e; }
+  .eta small { font-size:14px; color:#678; font-weight:normal; }
+  .bar { height:10px; background:#e8eff7; border-radius:8px; overflow:hidden; margin-top:10px; }
+  .bar i { display:block; height:100%; border-radius:8px; transition:width 1s ease; }
+  .meta { display:flex; justify-content:space-between; color:#567; font-size:14px; margin-top:8px; }
+
+  #tip { background:#fff8e6; border:1px solid #f2d98c; border-radius:14px;
+         padding:14px 18px; margin-top:18px; font-size:16px; line-height:1.8; }
+  footer { text-align:center; color:rgba(255,255,255,.85); margin-top:26px; font-size:14px; }
 </style>
 </head>
 <body>
-<div class="box">
-  <h1>دربي 🚌</h1>
-  <p class="sub">اعرف متى توصل حافلتك وكم فيها زحمة قبل ما تطلع</p>
-  <div id="buses"></div>
-  <button onclick="refresh()">تحديث الأوقات</button>
-  <p id="tip"></p>
+<div class="wrap">
+  <header>
+    <h1>دربي 🚌</h1>
+    <p>اعرف متى توصل حافلتك، وكم فيها زحمة، قبل ما تطلع من مكانك</p>
+    <span class="live"><span class="dot"></span> تحديث مباشر كل ٢٠ ثانية</span>
+  </header>
+
+  <div class="card">
+    <h2>📍 من وين بتركب؟</h2>
+    <div class="stations" id="stations"></div>
+
+    <div class="route">
+      <div id="busIcon">🚌</div>
+      <div class="stop" style="right:2%"><i></i><span>الجامعة</span></div>
+      <div class="stop" style="right:35%"><i></i><span>المكتبة</span></div>
+      <div class="stop" style="right:68%"><i></i><span>المستشفى</span></div>
+      <div class="stop" style="right:96%"><i></i><span>وسط المدينة</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🕐 الحافلات القادمة</h2>
+    <div id="buses"></div>
+    <div id="tip"></div>
+  </div>
+
+  <footer>دربي — مشروع هاكاثون نقل ثون ٥ | الهيئة العامة للنقل</footer>
 </div>
 
 <script>
-// sample data for the prototype, later this comes from the transport API
-let buses = [
-  { route: 'خط 7 - الجامعة', minutes: 4, crowd: 'مزدحمة', station: 'محطة الجامعة' },
-  { route: 'خط 7 - الجامعة', minutes: 12, crowd: 'فاضية', station: 'محطة الجامعة' },
-  { route: 'خط 3 - وسط المدينة', minutes: 7, crowd: 'متوسطة', station: 'محطة المكتبة' }
-];
+// بيانات تجريبية للنموذج الأولي، لاحقاً تجي من واجهة شركة النقل
+const data = {
+  'محطة الجامعة': [
+    { route:'خط ٧ — وسط المدينة', minutes:4,  crowd:85, seats:6 },
+    { route:'خط ٧ — وسط المدينة', minutes:12, crowd:25, seats:31 },
+    { route:'خط ٣ — المستشفى',    minutes:7,  crowd:55, seats:17 }
+  ],
+  'محطة المكتبة': [
+    { route:'خط ٣ — المستشفى',    minutes:3,  crowd:40, seats:22 },
+    { route:'خط ٥ — المطار',      minutes:15, crowd:15, seats:36 }
+  ],
+  'محطة المستشفى': [
+    { route:'خط ٣ — الجامعة',     minutes:6,  crowd:60, seats:14 },
+    { route:'خط ٩ — الحي الشمالي', minutes:11, crowd:30, seats:28 }
+  ]
+};
 
-function score(bus) {
-  // lower is better: waiting time plus a penalty for crowd
-  let penalty = bus.crowd === 'مزدحمة' ? 8 : bus.crowd === 'متوسطة' ? 3 : 0;
-  return bus.minutes + penalty;
+let currentStation = 'محطة الجامعة';
+let buses = [];
+
+function crowdText(c) {
+  if (c >= 75) return ['مزدحمة 🔴', '#e05252'];
+  if (c >= 45) return ['متوسطة 🟡', '#f0b429'];
+  return ['فاضية 🟢', '#27ae60'];
 }
 
-function refresh() {
-  const sorted = [...buses].sort((a, b) => score(a) - score(b));
-  document.getElementById('buses').innerHTML = sorted.map((bus, i) => `
-    <div class="bus ${i === 0 ? 'best' : ''}">
-      <b>${bus.route}</b> ${i === 0 ? '⭐ الأفضل لك' : ''}<br>
-      توصل بعد ${bus.minutes} دقائق من ${bus.station} - الازدحام: ${bus.crowd}
-    </div>`).join('');
-  document.getElementById('tip').textContent =
-    'نصيحة دربي: ' + sorted[0].route + ' من ' + sorted[0].station +
-    ' هي أسرع وأريح خيار لك الآن.';
+// الحافلة الأفضل مو دايماً الأقرب، الزحمة تفرق
+function score(bus) { return bus.minutes + bus.crowd / 10; }
+
+function render() {
+  const sorted = [...buses].sort((a,b) => score(a) - score(b));
+  document.getElementById('buses').innerHTML = sorted.map((bus,i) => {
+    const [text,color] = crowdText(bus.crowd);
+    return `
+    <div class="bus ${i===0 ? 'best' : ''}">
+      <div class="top">
+        <b>${bus.route}</b>
+        ${i===0 ? '<span class="badge">⭐ الأفضل لك</span>' : ''}
+      </div>
+      <div class="eta">${bus.minutes} <small>دقائق وتصل</small></div>
+      <div class="bar"><i style="width:${bus.crowd}%;background:${color}"></i></div>
+      <div class="meta"><span>الازدحام: ${text}</span><span>مقاعد فاضية: ${bus.seats}</span></div>
+    </div>`;
+  }).join('');
+
+  const best = sorted[0];
+  document.getElementById('tip').innerHTML =
+    '💡 <b>نصيحة دربي:</b> ' + best.route + ' بعد ' + best.minutes +
+    ' دقائق هي أسرع وأريح خيار من ' + currentStation + '.';
+
+  // حرّك أيقونة الحافلة على الخط حسب أقرب حافلة
+  const nearest = Math.min(...buses.map(b => b.minutes));
+  document.getElementById('busIcon').style.right = Math.max(2, 96 - nearest * 6) + '%';
 }
 
-refresh();
+function pickStation(name) {
+  currentStation = name;
+  buses = data[name].map(b => ({...b}));
+  document.querySelectorAll('.stations button').forEach(btn =>
+    btn.classList.toggle('active', btn.textContent === name));
+  render();
+}
+
+document.getElementById('stations').innerHTML =
+  Object.keys(data).map(name =>
+    `<button onclick="pickStation('${name}')">${name}</button>`).join('');
+
+// محاكاة تحديث مباشر: الأوقات تنقص والزحمة تتغير شوي
+setInterval(() => {
+  buses.forEach(bus => {
+    if (bus.minutes > 1) bus.minutes--;
+    bus.crowd = Math.max(5, Math.min(95, bus.crowd + Math.round(Math.random()*10 - 5)));
+    bus.seats = Math.max(0, 40 - Math.round(bus.crowd * 0.4));
+  });
+  render();
+}, 20000);
+
+pickStation(currentStation);
 </script>
 </body>
 </html>
